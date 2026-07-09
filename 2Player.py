@@ -46,10 +46,27 @@ def handle_movement(keys,hr,vr):
         if keys[pygame.K_RIGHT] and vr.x+vr.width<WIDTH:
             vr.x+=20
 
-        
-     
-     
-def main():
+def handle_bullets(hr,vr,harrybullet,voldybullet):
+     for i in harrybullet:
+          i.x=i.x+10
+
+          if i.x>WIDTH:
+               harrybullet.remove(i)
+          if i.colliderect(vr):
+               harrybullet.remove(i)
+     for i in voldybullet:
+          i.x=i.x-10
+          if i.x<0:
+               voldybullet.remove(i)
+          if i.colliderect(hr):
+               voldybullet.remove(i)
+               continue
+          for h in harrybullet:
+               if h.colliderect(i):
+                    harrybullet.remove(h)
+                    voldybullet.remove(i)
+                    break
+def main(): 
     hr=pygame.Rect(0,HEIGHT/2-100,200,200)
     vr=pygame.Rect(WIDTH-200,HEIGHT/2-100,150,200)
     harrybullet=[]
@@ -62,8 +79,9 @@ def main():
                     pygame.quit()
                 if i.type==pygame.KEYDOWN:
                     if i.key==pygame.K_LSHIFT:
-                          bullet=pygame.Rect(hr.x+hr.width,hr.y+hr.height/2,50,50)
-                          harrybullet.append(bullet)
+                          if (len(harrybullet)>0 and harrybullet[-1].x>border.x) or len(harrybullet)==0:
+                            bullet=pygame.Rect(hr.x+hr.width,hr.y+hr.height/2,50,50)
+                            harrybullet.append(bullet)
                     if i.key==pygame.K_RSHIFT:
                           bullet=pygame.Rect(vr.x,vr.y+hr.height/2,50,50)
                           voldybullet.append(bullet)
@@ -71,6 +89,7 @@ def main():
 
         keys=pygame.key.get_pressed()
         handle_movement(keys,hr,vr)
+        handle_bullets(hr,vr,harrybullet,voldybullet)
         pygame.display.update()
 
 main()
